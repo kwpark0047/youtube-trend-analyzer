@@ -115,7 +115,7 @@ export default function SettingsModal({ onClose, onApiKeyChange }: Props) {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-400 mb-1.5">기본 급상승 조회 수</label>
+                <label className="block text-xs font-medium text-gray-400 mb-1.5">인기 차트 기본 최대 조회 수</label>
                 <select value={fetchCount} onChange={(e) => setFetchCount(parseInt(e.target.value))}
                   className="w-full bg-gray-800 border border-gray-700 text-gray-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-red-500">
                   <option value={25}>TOP 25</option>

@@ -1,85 +1,42 @@
 import { NextRequest } from 'next/server';
-import {
-  fetchAllTrendingVideos,
-  searchVideosByCategory,
-  fetchVideosByIds,
-} from '@/lib/youtube';
+import { fetchVideosByIds, searchVideosByCategory } from '@/lib/youtube';
 import { validateApiKey, validateRegionCode, validateMaxResults } from '@/lib/errors';
 import { handleApiError } from '@/lib/api-errors';
-import type { EducationStrategy } from '@/types/youtube';
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const apiKey = searchParams.get('apiKey');
+    const apiKey = request.headers.get('x-youtube-api-key');
     const regionCode = searchParams.get('regionCode') || 'KR';
-    const maxResults = validateMaxResults(searchParams.get('maxResults'), 30);
-
+    const maxResults = validateMaxResults(searchParams.get('maxResults') ?? '30', 50);
     validateApiKey(apiKey);
 
     if (!validateRegionCode(regionCode)) {
-      return Response.json(
-        { error: '지원하지 않는 국가 코드입니다.' },
-        { status: 400 }
-      );
+      return Response.json({ error: '지원하지 않는 국가 코드입니다.' }, { status: 400 });
     }
 
-    // ── Strategy 1: 트렌딩 교육 카테고리 (quota: 1) ──────────────────
-    try {
-      const videos = await fetchAllTrendingVideos(apiKey!, regionCode, '27', maxResults);
-      if (videos.length > 0) {
-        return Response.json({
-          videos,
-          total: videos.length,
-          strategy: 'trending' as EducationStrategy,
-          strategyLabel: '트렌딩 교육 카테고리',
-          quota: 1,
-        });
-      }
-    } catch {
-      // fallthrough to strategy 2
-    }
+    const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const publishedAfter = new Date(cutoff).toISOString();
+    const ids = await searchVideosByCategory(apiKey, regionCode, '27', maxResults, 'viewCount', publishedAfter);
+    const idsInOrder = [...new Set(ids)].slice(0, maxResults);
+    const details = idsInOrder.length ? await fetchVideosByIds(apiKey, idsInOrder) : [];
+    const byId = new Map(details.map((video) => [video.id, video]));
+    const videos = idsInOrder
+      .flatMap((id) => {
+        const video = byId.get(id);
+        return video && video.snippet.categoryId === '27' && Date.parse(video.snippet.publishedAt) >= cutoff
+          ? [video]
+          : [];
+      })
+      .map((video, index) => ({ ...video, rank: index + 1 }));
 
-    // ── Strategy 2: 검색 API 교육 카테고리 (quota: 100 + 1) ──────────
-    try {
-      const ids = await searchVideosByCategory(apiKey!, regionCode, '27', maxResults, 'viewCount');
-      if (ids.length > 0) {
-        const videos = await fetchVideosByIds(apiKey!, ids);
-        const ranked = videos.slice(0, maxResults).map((v, i) => ({ ...v, rank: i + 1 }));
-        return Response.json({
-          videos: ranked,
-          total: ranked.length,
-          strategy: 'search' as EducationStrategy,
-          strategyLabel: '검색 기반 교육 영상',
-          quota: 101,
-        });
-      }
-    } catch {
-      // fallthrough to strategy 3
-    }
-
-    // ── Strategy 3: 전체 급상승 → 교육 카테고리 필터링 (quota: 2) ────
-    try {
-      const allVideos = await fetchAllTrendingVideos(apiKey!, regionCode, '', 100);
-      const eduVideos = allVideos
-        .filter((v) => v.snippet.categoryId === '27')
-        .slice(0, maxResults)
-        .map((v, i) => ({ ...v, rank: i + 1 }));
-
-      return Response.json({
-        videos: eduVideos,
-        total: eduVideos.length,
-        strategy: 'filtered' as EducationStrategy,
-        strategyLabel: '전체 교육 TOP30 필터',
-        quota: 2,
-        warning:
-          eduVideos.length === 0
-            ? `이 국가(${regionCode})의 급상승 TOP 100에 교육 카테고리 영상이 없습니다.`
-            : undefined,
-      });
-    } catch (error) {
-      throw error;
-    }
+    return Response.json({
+      videos,
+      total: videos.length,
+      searchRequests: 1,
+      videoListRequests: idsInOrder.length ? 1 : 0,
+      warning: videos.length === 0 ? '최근 30일에 게시된 교육 카테고리 영상을 찾을 수 없습니다.' : undefined,
+    });
   } catch (error) {
     return handleApiError(error);
   }

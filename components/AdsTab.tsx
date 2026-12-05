@@ -9,7 +9,7 @@ interface Props {
   videos: Video[];
   loading: boolean;
   error: string;
-  quota: number;
+  requests: { searchRequests: number; videoListRequests: number } | null;
   onVideoClick: (video: Video) => void;
   onRefetch: () => void;
   regionCode: string;
@@ -24,7 +24,7 @@ function getDurationSeconds(iso: string): number {
   return (parseInt(m[1] || '0') * 3600) + (parseInt(m[2] || '0') * 60) + parseInt(m[3] || '0');
 }
 
-export default function AdsTab({ videos, loading, error, quota, onVideoClick, onRefetch, regionCode }: Props) {
+export default function AdsTab({ videos, loading, error, requests, onVideoClick, onRefetch, regionCode }: Props) {
   const [sort, setSort] = useState<SortKey>('date');
   const [filter, setFilter] = useState<FilterKey>('all');
   const [keyword, setKeyword] = useState('');
@@ -100,14 +100,16 @@ export default function AdsTab({ videos, loading, error, quota, onVideoClick, on
           <span>📺</span>
           <span>최신순 광고 검색</span>
         </span>
-        {quota > 0 && <span className="text-xs text-gray-600">quota {quota} 사용</span>}
+        {requests && (
+          <span className="text-xs text-gray-400">검색 {requests.searchRequests}회 · 영상 상세 조회 {requests.videoListRequests}회</span>
+        )}
         <span className="text-xs text-gray-500 ml-1">{sortedVideos.length}개 영상</span>
         <div className="ml-auto flex gap-2">
           <button onClick={onRefetch} className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-400 text-xs rounded-lg border border-gray-700 transition-colors">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            새로고침
+            {requests ? '새로고침' : '광고 영상 조회'}
           </button>
           {sortedVideos.length > 0 && (
             <button onClick={handleDownload} className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs rounded-lg border border-gray-700 transition-colors">

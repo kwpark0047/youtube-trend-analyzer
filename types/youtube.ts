@@ -97,11 +97,8 @@ export interface Country {
   flag: string;
 }
 
-export type EducationStrategy = 'trending' | 'search' | 'filtered' | 'none';
-
 export interface EducationMeta {
-  strategy: EducationStrategy;
-  strategyLabel: string;
-  quota: number;
+  searchRequests: number;
+  videoListRequests: number;
   warning?: string;
 }

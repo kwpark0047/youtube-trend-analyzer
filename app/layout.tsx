@@ -4,7 +4,7 @@ import { AuthProvider } from '@/contexts/AuthContext';
 
 export const metadata: Metadata = {
   title: 'YouTube 트렌드 분석기',
-  description: '유튜브 급상승 동영상 분석 도구',
+  description: 'YouTube 인기 차트와 교육·광고 영상 검색',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

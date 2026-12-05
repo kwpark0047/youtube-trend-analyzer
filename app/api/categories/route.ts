@@ -6,7 +6,7 @@ import { handleApiError } from '@/lib/api-errors';
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const apiKey = searchParams.get('apiKey');
+    const apiKey = request.headers.get('x-youtube-api-key');
     const regionCode = searchParams.get('regionCode') || 'KR';
     const hl = searchParams.get('hl') || 'ko';
 
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const categories = await fetchVideoCategories(apiKey!, regionCode, hl);
+    const categories = await fetchVideoCategories(apiKey, regionCode, hl);
     return Response.json({ categories });
   } catch (error) {
     return handleApiError(error);

@@ -18,7 +18,7 @@ const AD_QUERIES: Record<string, string> = {
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const apiKey = searchParams.get('apiKey');
+    const apiKey = request.headers.get('x-youtube-api-key');
     const regionCode = searchParams.get('regionCode') || 'KR';
     const maxResults = validateMaxResults(searchParams.get('maxResults'), 30);
 
@@ -33,25 +33,26 @@ export async function GET(request: NextRequest) {
 
     const query = AD_QUERIES[regionCode] ?? AD_QUERIES.default;
 
-    const ids = await searchVideosByKeyword(apiKey!, regionCode, query, maxResults, 'date');
+    const ids = await searchVideosByKeyword(apiKey, regionCode, query, maxResults, 'date');
 
     if (ids.length === 0) {
       return Response.json({
         videos: [],
         total: 0,
         query,
-        quota: 100,
+        searchRequests: 1,
+        videoListRequests: 0,
         warning: `이 국가(${regionCode})에서 최신 광고 영상을 찾을 수 없습니다.`,
       });
     }
 
-    const videos = await fetchVideosByIds(apiKey!, ids);
+    const videos = await fetchVideosByIds(apiKey, ids);
     const ranked = videos
       .sort((a, b) => new Date(b.snippet.publishedAt).getTime() - new Date(a.snippet.publishedAt).getTime())
       .slice(0, maxResults)
       .map((v, i) => ({ ...v, rank: i + 1 }));
 
-    return Response.json({ videos: ranked, total: ranked.length, query, quota: 101 });
+    return Response.json({ videos: ranked, total: ranked.length, query, searchRequests: 1, videoListRequests: 1 });
   } catch (error) {
     return handleApiError(error);
   }

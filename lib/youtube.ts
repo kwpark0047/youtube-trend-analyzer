@@ -14,7 +14,6 @@ export async function fetchTrendingVideos(
     chart: 'mostPopular',
     regionCode,
     maxResults: String(Math.min(maxResults, 50)),
-    key: apiKey,
   });
 
   if (categoryId && categoryId !== '0') {
@@ -24,7 +23,7 @@ export async function fetchTrendingVideos(
     params.set('pageToken', pageToken);
   }
 
-  const res = await fetch(`${YOUTUBE_API_BASE}/videos?${params}`);
+  const res = await fetch(`${YOUTUBE_API_BASE}/videos?${params}`, { headers: { 'x-goog-api-key': apiKey }, cache: 'no-store' });
   if (!res.ok) {
     const err = await res.json();
     throw new Error(err.error?.message || '동영상을 가져오는데 실패했습니다.');
@@ -73,7 +72,8 @@ export async function searchVideosByCategory(
   regionCode: string = 'KR',
   categoryId: string = '27',
   maxResults: number = 30,
-  order: 'viewCount' | 'relevance' | 'date' = 'viewCount'
+  order: 'viewCount' | 'relevance' | 'date' = 'viewCount',
+  publishedAfter?: string
 ): Promise<string[]> {
   const langMap: Record<string, string> = {
     KR: 'ko', JP: 'ja', CN: 'zh-Hans', TW: 'zh-Hant',
@@ -88,13 +88,14 @@ export async function searchVideosByCategory(
     order,
     regionCode,
     maxResults: String(Math.min(maxResults, 50)),
-    key: apiKey,
   });
+
+  if (publishedAfter) params.set('publishedAfter', publishedAfter);
 
   const lang = langMap[regionCode];
   if (lang) params.set('relevanceLanguage', lang);
 
-  const res = await fetch(`${YOUTUBE_API_BASE}/search?${params}`);
+  const res = await fetch(`${YOUTUBE_API_BASE}/search?${params}`, { headers: { 'x-goog-api-key': apiKey }, cache: 'no-store' });
   if (!res.ok) {
     const err = await res.json();
     throw new Error(err.error?.message || '검색 실패');
@@ -120,10 +121,9 @@ export async function searchVideosByKeyword(
     order,
     regionCode,
     maxResults: String(Math.min(maxResults, 50)),
-    key: apiKey,
   });
 
-  const res = await fetch(`${YOUTUBE_API_BASE}/search?${params}`);
+  const res = await fetch(`${YOUTUBE_API_BASE}/search?${params}`, { headers: { 'x-goog-api-key': apiKey }, cache: 'no-store' });
   if (!res.ok) {
     const err = await res.json();
     throw new Error(err.error?.message || '검색 실패');
@@ -141,10 +141,9 @@ export async function fetchVideosByIds(apiKey: string, ids: string[]): Promise<V
   const params = new URLSearchParams({
     part: 'snippet,statistics,contentDetails',
     id: ids.slice(0, 50).join(','),
-    key: apiKey,
   });
 
-  const res = await fetch(`${YOUTUBE_API_BASE}/videos?${params}`);
+  const res = await fetch(`${YOUTUBE_API_BASE}/videos?${params}`, { headers: { 'x-goog-api-key': apiKey }, cache: 'no-store' });
   if (!res.ok) {
     const err = await res.json();
     throw new Error(err.error?.message || '영상 상세 조회 실패');
@@ -166,14 +165,13 @@ export async function fetchVideoComments(
     videoId,
     maxResults: String(Math.min(maxResults, 100)),
     order,
-    key: apiKey,
   });
 
   if (pageToken) {
     params.set('pageToken', pageToken);
   }
 
-  const res = await fetch(`${YOUTUBE_API_BASE}/commentThreads?${params}`);
+  const res = await fetch(`${YOUTUBE_API_BASE}/commentThreads?${params}`, { headers: { 'x-goog-api-key': apiKey }, cache: 'no-store' });
 
   if (res.status === 403) {
     const err = await res.json();
@@ -205,10 +203,9 @@ export async function fetchVideoCategories(
     part: 'snippet',
     regionCode,
     hl,
-    key: apiKey,
   });
 
-  const res = await fetch(`${YOUTUBE_API_BASE}/videoCategories?${params}`);
+  const res = await fetch(`${YOUTUBE_API_BASE}/videoCategories?${params}`, { headers: { 'x-goog-api-key': apiKey }, cache: 'no-store' });
   if (!res.ok) {
     const err = await res.json();
     throw new Error(err.error?.message || '카테고리를 가져오는데 실패했습니다.');

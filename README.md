@@ -1,6 +1,6 @@
 # YouTube 트렌드 분석기
 
-YouTube Data API v3를 활용하여 급상승 영상, 교육 카테고리 영상, 최신 광고 영상을 분석하는 웹 애플리케이션입니다.
+YouTube Data API v3를 활용하여 인기 차트 영상, 교육 카테고리 영상, 최신 광고 영상을 분석하는 웹 애플리케이션입니다.
 
 ![Next.js](https://img.shields.io/badge/Next.js-15.5.18-black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)
@@ -10,18 +10,16 @@ YouTube Data API v3를 활용하여 급상승 영상, 교육 카테고리 영상
 
 ## 기능
 
-### 🔥 급상승 영상 분석
-- 국가별 TOP 25/50/100 급상승 영상 조회
-- 카테고리별 필터링 (영화, 음악, 게임, 교육 등 30개국 지원)
-- 조회수, 좋아요, 댓글 수 등 상세 통계
-- CSV 다운로드 기능
+### 🔥 YouTube 인기 차트
+
+- 국가별 음악·영화·게임 트렌딩 차트 영상 최대 25/50/100건 조회
+- 카테고리 필터, 영상 통계 및 CSV 다운로드
+- 실제 결과 수는 선택한 차트와 카테고리에서 반환되는 영상 수에 따라 달라집니다.
 
 ### 📚 교육 영상 분석
-- 3가지 전략으로 교육 카테고리 영상 수집
-  - **전략 1**: 트렌딩 교육 카테고리 (quota: 1)
-  - **전략 2**: 검색 API 기반 (quota: 101)
-  - **전략 3**: 전체 급상승 필터링 (quota: 2)
-- 교육 영상 전용 대시보드
+
+- 최근 30일에 게시된 교육 카테고리 영상을 누적 조회수순으로 검색합니다.
+- 교육·광고 탭은 각 탭의 조회 버튼으로 따로 요청합니다.
 
 ### 📺 최신 광고 영상
 - 키워드 기반 광고 영상 검색
@@ -41,7 +39,7 @@ YouTube Data API v3를 활용하여 급상승 영상, 교육 카테고리 영상
 ## 설치 방법
 
 ### 사전 요구사항
-- Node.js 18 이상
+- Node.js 22 이상
 - npm 또는 yarn
 - YouTube Data API v3 키
 - Supabase 프로젝트 (인증용)
@@ -100,6 +98,7 @@ npm run dev
 2. 새 프로젝트 생성
 3. Settings → API에서 URL과 anon key 확인
 4. Authentication → Providers에서 Google OAuth 설정 (선택사항)
+5. 신규 프로젝트에 `supabase/migrations`의 SQL을 적용합니다. 기존 프로젝트에서는 적용 전에 `user_settings`의 스키마, 데이터 및 기존 RLS 정책을 검토하세요.
 
 ## 배포
 
@@ -109,6 +108,9 @@ npm run dev
 npm run build
 
 # Cloudflare Workers 빌드
+npm run build:worker
+
+# 로컬 Worker 미리 보기
 npm run preview
 
 # 배포
@@ -124,7 +126,7 @@ Cloudflare 대시보드 → Workers → 설정 → 환경 변수에서 설정하
 youtube-trend-analyzer/
 ├── app/                          # Next.js App Router
 │   ├── api/                      # API 라우트
-│   │   ├── trending/             # 급상승 영상 조회
+│   │   ├── trending/             # 인기 차트 영상 조회
 │   │   ├── education/            # 교육 영상 조회
 │   │   ├── ads/                  # 광고 영상 검색
 │   │   ├── categories/           # 카테고리 목록
@@ -157,11 +159,12 @@ youtube-trend-analyzer/
 
 ## API 엔드포인트
 
+모든 조회 API에 YouTube API 키를 `X-YouTube-API-Key` 요청 헤더로 제공합니다. Cloudflare 및 프록시의 로그 설정에서 이 헤더와 업스트림 `X-Goog-Api-Key` 헤더를 제외하세요.
+
 ### GET /api/trending
-급상승 영상 조회
+YouTube 인기 차트 조회
 
 **파라미터:**
-- `apiKey` (필수): YouTube API 키
 - `regionCode` (선택): 국가 코드 (기본: KR)
 - `categoryId` (선택): 카테고리 ID
 - `maxResults` (선택): 조회 수 (기본: 100)
@@ -170,7 +173,6 @@ youtube-trend-analyzer/
 교육 영상 조회
 
 **파라미터:**
-- `apiKey` (필수): YouTube API 키
 - `regionCode` (선택): 국가 코드 (기본: KR)
 - `maxResults` (선택): 조회 수 (기본: 30)
 
@@ -178,7 +180,6 @@ youtube-trend-analyzer/
 최신 광고 영상 검색
 
 **파라미터:**
-- `apiKey` (필수): YouTube API 키
 - `regionCode` (선택): 국가 코드 (기본: KR)
 - `maxResults` (선택): 조회 수 (기본: 30)
 
@@ -186,7 +187,6 @@ youtube-trend-analyzer/
 카테고리 목록 조회
 
 **파라미터:**
-- `apiKey` (필수): YouTube API 키
 - `regionCode` (선택): 국가 코드 (기본: KR)
 - `hl` (선택): 언어 (기본: ko)
 
@@ -194,7 +194,6 @@ youtube-trend-analyzer/
 댓글 조회
 
 **파라미터:**
-- `apiKey` (필수): YouTube API 키
 - `videoId` (필수): 영상 ID
 - `maxResults` (선택): 조회 수 (기본: 20)
 - `order` (선택): 정렬 순서 (relevance/time)
@@ -202,14 +201,8 @@ youtube-trend-analyzer/
 ## 기술적 고려사항
 
 ### Quota 관리
-YouTube Data API v3는 일일 할당량이 있습니다. 본 애플리케이션은 효율적인 quota 사용을 위해:
-
-1. **교육 영상**: 3가지 전략으로 quota 최적화
-   - 전략 1 (트렌딩): 1 quota
-   - 전략 2 (검색): 101 quota
-   - 전략 3 (필터링): 2 quota
-
-2. **광고 영상**: 키워드 기반 검색으로 quota 절약
+교육·광고 탭은 검색 요청 수와 영상 상세 조회 요청 수를 각각 표시합니다.
+프로젝트의 할당량은 [Google Cloud Console](https://console.cloud.google.com/apis/dashboard)에서 확인하세요.
 
 ### 에러 핸들링
 - API 키 오류: 사용자 친화적 에러 메시지

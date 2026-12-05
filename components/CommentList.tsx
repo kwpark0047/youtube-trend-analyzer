@@ -29,7 +29,6 @@ export default function CommentList({ videoId, apiKey }: Props) {
 
     try {
       const params = new URLSearchParams({
-        apiKey,
         videoId,
         maxResults: String(maxResults),
         order: useOrder,
@@ -38,7 +37,7 @@ export default function CommentList({ videoId, apiKey }: Props) {
         params.set('pageToken', nextPageToken);
       }
 
-      const res = await fetch(`/api/comments?${params}`);
+      const res = await fetch(`/api/comments?${params}`, { headers: { 'x-youtube-api-key': apiKey }, cache: 'no-store' });
       const data = await res.json();
 
       if (data.error === 'COMMENTS_DISABLED') {

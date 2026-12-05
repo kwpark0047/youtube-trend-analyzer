@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import type { Video, VideoCategory, EducationMeta } from '@/types/youtube';
 import { COUNTRIES, DEFAULT_CATEGORIES } from '@/lib/constants';
 import { videosToCSV } from '@/lib/youtube';
@@ -31,7 +31,7 @@ export default function Home() {
   const [educationMeta, setEducationMeta] = useState<EducationMeta | null>(null);
   const [loading, setLoading] = useState(false);
   const [adsVideos, setAdsVideos] = useState<Video[]>([]);
-  const [adsQuota, setAdsQuota] = useState(0);
+  const [adsRequests, setAdsRequests] = useState<{ searchRequests: number; videoListRequests: number } | null>(null);
   const [adsLoading, setAdsLoading] = useState(false);
   const [adsError, setAdsError] = useState('');
   const [eduLoading, setEduLoading] = useState(false);
@@ -39,16 +39,19 @@ export default function Home() {
   const [educationError, setEducationError] = useState('');
   const [lastFetched, setLastFetched] = useState('');
   const [fetchCount, setFetchCount] = useState(100);
+  const [lastRequestedCount, setLastRequestedCount] = useState<number | null>(null);
   const [modalVideo, setModalVideo] = useState<Video | null>(null);
 
-  const loadCategories = useCallback(async (key: string, region: string) => {
+  const requestScope = useRef<AbortController | null>(null);
+
+  const loadCategories = useCallback(async (key: string, region: string, signal: AbortSignal) => {
     if (!key) return;
     try {
-      const res = await fetch(`/api/categories?apiKey=${encodeURIComponent(key)}&regionCode=${region}&hl=ko`);
+      const res = await fetch(`/api/categories?regionCode=${region}&hl=ko`, { headers: { 'x-youtube-api-key': key }, cache: 'no-store', signal });
       const data = await res.json();
-      if (data.categories) setCategories(data.categories);
+      if (!signal.aborted && data.categories) setCategories(data.categories);
     } catch {
-      setCategories([]);
+      if (!signal.aborted) setCategories([]);
     }
   }, []);
 
@@ -62,7 +65,25 @@ export default function Home() {
   }, [settings]);
 
   useEffect(() => {
-    if (apiKey) loadCategories(apiKey, regionCode);
+    const controller = new AbortController();
+    requestScope.current = controller;
+    setCategories([]);
+    setTrendingVideos([]);
+    setEducationVideos([]);
+    setEducationMeta(null);
+    setAdsVideos([]);
+    setAdsRequests(null);
+    setLoading(false);
+    setAdsLoading(false);
+    setEduLoading(false);
+    setError('');
+    setAdsError('');
+    setEducationError('');
+    setLastFetched('');
+    setLastRequestedCount(null);
+    setModalVideo(null);
+    if (apiKey) loadCategories(apiKey, regionCode, controller.signal);
+    return () => controller.abort();
   }, [apiKey, regionCode, loadCategories]);
 
   const handleApiKeyChange = useCallback((key: string) => {
@@ -71,49 +92,63 @@ export default function Home() {
   }, [user, updateSettings]);
 
   const fetchAds = useCallback(async (key: string, region: string) => {
-    if (!key) return;
+    const signal = requestScope.current?.signal;
+    if (!key) {
+      setAdsError('API 키를 먼저 입력해주세요.');
+      return;
+    }
+    setAdsRequests(null);
     setAdsLoading(true);
     setAdsError('');
     try {
-      const params = new URLSearchParams({ apiKey: key, regionCode: region, maxResults: '30' });
-      const res = await fetch(`/api/ads?${params}`);
+      const params = new URLSearchParams({ regionCode: region, maxResults: '30' });
+      const res = await fetch(`/api/ads?${params}`, { headers: { 'x-youtube-api-key': key }, cache: 'no-store', signal });
       const data = await res.json();
-      if (data.error) throw new Error(data.error);
+      if (signal?.aborted) return;
+      if (!res.ok) throw new Error(data.error);
       setAdsVideos(data.videos || []);
-      setAdsQuota(data.quota || 0);
+      setAdsRequests({ searchRequests: data.searchRequests, videoListRequests: data.videoListRequests });
     } catch (err) {
+      if (signal?.aborted) return;
       setAdsError(err instanceof Error ? err.message : '광고 영상 조회 실패');
       setAdsVideos([]);
     } finally {
-      setAdsLoading(false);
+      if (!signal?.aborted) setAdsLoading(false);
     }
   }, []);
 
   const fetchEducation = useCallback(async (key: string, region: string) => {
-    if (!key) return;
+    const signal = requestScope.current?.signal;
+    if (!key) {
+      setEducationError('API 키를 먼저 입력해주세요.');
+      return;
+    }
+    setEducationMeta(null);
     setEduLoading(true);
     setEducationError('');
     try {
-      const params = new URLSearchParams({ apiKey: key, regionCode: region, maxResults: '30' });
-      const res = await fetch(`/api/education?${params}`);
+      const params = new URLSearchParams({ regionCode: region, maxResults: '30' });
+      const res = await fetch(`/api/education?${params}`, { headers: { 'x-youtube-api-key': key }, cache: 'no-store', signal });
       const data = await res.json();
-      if (data.error) throw new Error(data.error);
+      if (signal?.aborted) return;
+      if (!res.ok) throw new Error(data.error);
       setEducationVideos(data.videos || []);
-      setEducationMeta(data.strategy ? {
-        strategy: data.strategy,
-        strategyLabel: data.strategyLabel,
-        quota: data.quota,
+      setEducationMeta({
+        searchRequests: data.searchRequests,
+        videoListRequests: data.videoListRequests,
         warning: data.warning,
-      } : null);
+      });
     } catch (err) {
+      if (signal?.aborted) return;
       setEducationError(err instanceof Error ? err.message : '교육 영상 조회 실패');
       setEducationVideos([]);
     } finally {
-      setEduLoading(false);
+      if (!signal?.aborted) setEduLoading(false);
     }
   }, []);
 
   const fetchVideos = useCallback(async () => {
+    const signal = requestScope.current?.signal;
     if (!apiKey) {
       setError('API 키를 먼저 입력해주세요.');
       return;
@@ -122,32 +157,28 @@ export default function Home() {
     setError('');
 
     const trendingParams = new URLSearchParams({
-      apiKey,
       regionCode,
       categoryId: categoryId === '0' ? '' : categoryId,
       maxResults: String(fetchCount),
     });
 
-    const [trendResult] = await Promise.allSettled([
-      fetch(`/api/trending?${trendingParams}`).then((r) => r.json()),
-      fetchEducation(apiKey, regionCode),
-      fetchAds(apiKey, regionCode),
-    ]);
-
-    if (trendResult.status === 'fulfilled') {
-      const data = trendResult.value;
-      if (data.error) {
-        setError(data.error);
-      } else {
-        setTrendingVideos(data.videos || []);
-        setLastFetched(new Date().toLocaleTimeString('ko-KR'));
-      }
-    } else {
-      setError(trendResult.reason?.message || '급상승 영상 조회에 실패했습니다.');
+    try {
+      const res = await fetch(`/api/trending?${trendingParams}`, {
+        headers: { 'x-youtube-api-key': apiKey }, cache: 'no-store', signal,
+      });
+      const data = await res.json();
+      if (signal?.aborted) return;
+      if (!res.ok) throw new Error(data.error || '인기 차트 조회에 실패했습니다.');
+      setTrendingVideos(data.videos || []);
+      setLastRequestedCount(fetchCount);
+      setLastFetched(new Date().toLocaleTimeString('ko-KR'));
+    } catch (err) {
+      if (signal?.aborted) return;
+      setError(err instanceof Error ? err.message : '인기 차트 조회에 실패했습니다.');
+    } finally {
+      if (!signal?.aborted) setLoading(false);
     }
-
-    setLoading(false);
-  }, [apiKey, regionCode, categoryId, fetchCount, fetchEducation, fetchAds]);
+  }, [apiKey, regionCode, categoryId, fetchCount]);
 
   const handleDownloadCSV = () => {
     if (trendingVideos.length === 0) return;
@@ -157,7 +188,7 @@ export default function Home() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `youtube_급상승_${regionCode}_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `youtube_mostPopular_${regionCode}_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -180,7 +211,7 @@ export default function Home() {
             </div>
             <div className="min-w-0">
               <h1 className="text-sm font-bold text-white leading-none truncate">YouTube 트렌드 분석기</h1>
-              <p className="text-xs text-gray-500 leading-none mt-0.5 hidden sm:block">급상승 동영상 분석 도구</p>
+              <p className="text-xs text-gray-500 leading-none mt-0.5 hidden sm:block">인기 차트와 영상 검색</p>
             </div>
           </div>
 
@@ -204,7 +235,7 @@ export default function Home() {
         <RollingBanner videos={trendingVideos} onVideoClick={setModalVideo} />
 
         <div className="bg-gray-900 border border-gray-700 rounded-xl p-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className={activeTab === 'trending' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3' : 'max-w-xs'}>
             <div className="sm:col-span-2 lg:col-span-1">
               <label className="block text-xs text-gray-500 mb-1.5">국가</label>
               <select
@@ -220,8 +251,8 @@ export default function Home() {
               </select>
             </div>
 
-            <div className="sm:col-span-2 lg:col-span-1">
-              <label className="block text-xs text-gray-500 mb-1.5">카테고리 (급상승 필터)</label>
+            <div hidden={activeTab !== 'trending'} className="sm:col-span-2 lg:col-span-1">
+              <label className="block text-xs text-gray-500 mb-1.5">인기 차트 카테고리</label>
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
@@ -239,20 +270,20 @@ export default function Home() {
               </select>
             </div>
 
-            <div>
-              <label className="block text-xs text-gray-500 mb-1.5">급상승 조회 수</label>
+            <div hidden={activeTab !== 'trending'}>
+              <label className="block text-xs text-gray-500 mb-1.5">인기 차트 최대 조회 수</label>
               <select
                 value={fetchCount}
                 onChange={(e) => setFetchCount(parseInt(e.target.value))}
                 className="w-full bg-gray-800 border border-gray-700 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-red-500"
               >
-                <option value={25}>TOP 25</option>
-                <option value={50}>TOP 50</option>
-                <option value={100}>TOP 100</option>
+                <option value={25}>최대 25건</option>
+                <option value={50}>최대 50건</option>
+                <option value={100}>최대 100건</option>
               </select>
             </div>
 
-            <div className="flex items-end">
+            <div className={activeTab === 'trending' ? 'flex items-end' : 'hidden'}>
               <button
                 onClick={fetchVideos}
                 disabled={loading || !apiKey}
@@ -272,14 +303,14 @@ export default function Home() {
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
-                    조회
+                    인기 차트 조회
                   </>
                 )}
               </button>
             </div>
           </div>
 
-          {error && (
+          {activeTab === 'trending' && error && (
             <div className="mt-3 flex items-start gap-2 bg-red-950/50 border border-red-800 rounded-lg p-3">
               <svg className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -295,14 +326,14 @@ export default function Home() {
               <TabButton
                 active={activeTab === 'trending'}
                 onClick={() => setActiveTab('trending')}
-                label={`급상승 TOP ${fetchCount}`}
+                label="YouTube 인기 차트"
                 count={trendingVideos.length}
                 icon="🔥"
               />
               <TabButton
                 active={activeTab === 'education'}
                 onClick={() => setActiveTab('education')}
-                label="교육 TOP 30"
+                label="교육 영상"
                 count={educationVideos.length}
                 icon="📚"
               />
@@ -335,6 +366,16 @@ export default function Home() {
             </div>
           </div>
 
+          {activeTab === 'trending' && (
+            <p className="mb-3 text-sm text-gray-400">
+              YouTube 음악·영화·게임 트렌딩 차트에 포함된 영상을 최대 {lastRequestedCount ?? fetchCount}건 표시합니다.
+            </p>
+          )}
+          {activeTab === 'education' && (
+            <p className="mb-3 text-sm text-gray-400">
+              최근 30일에 게시된 교육 카테고리 영상을 누적 조회수순으로 최대 30건 검색합니다.
+            </p>
+          )}
           {activeTab === 'trending' ? (
             <VideoGrid
               videos={trendingVideos}
@@ -356,7 +397,7 @@ export default function Home() {
               videos={adsVideos}
               loading={adsLoading}
               error={adsError}
-              quota={adsQuota}
+              requests={adsRequests}
               onVideoClick={setModalVideo}
               onRefetch={() => fetchAds(apiKey, regionCode)}
               regionCode={regionCode}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { Video, EducationStrategy, EducationMeta } from '@/types/youtube';
+import type { Video, EducationMeta } from '@/types/youtube';
 import { formatNumber, formatDuration, formatRelativeDate, videosToCSV } from '@/lib/youtube';
 import Image from 'next/image';
 
@@ -17,20 +17,6 @@ interface Props {
 
 type SortKey = 'rank' | 'views' | 'likes' | 'comments' | 'date' | 'engagement';
 type FilterKey = 'all' | 'long' | 'short' | 'recent';
-
-const STRATEGY_COLORS: Record<EducationStrategy, string> = {
-  trending: 'bg-green-900/50 text-green-400 border-green-700',
-  search: 'bg-blue-900/50 text-blue-400 border-blue-700',
-  filtered: 'bg-yellow-900/50 text-yellow-400 border-yellow-700',
-  none: 'bg-gray-800 text-gray-500 border-gray-700',
-};
-
-const STRATEGY_ICONS: Record<EducationStrategy, string> = {
-  trending: '🔥',
-  search: '🔍',
-  filtered: '🔽',
-  none: '—',
-};
 
 function getDurationSeconds(iso: string): number {
   const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
@@ -55,7 +41,7 @@ export default function EducationTab({ videos, meta, loading, error, onVideoClic
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `youtube_education_${regionCode}_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `youtube_education_30days_views_${regionCode}_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -125,13 +111,7 @@ export default function EducationTab({ videos, meta, loading, error, onVideoClic
       {/* Meta bar */}
       <div className="flex flex-wrap items-center gap-2 mb-4">
         {meta && (
-          <>
-            <span className={`inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border ${STRATEGY_COLORS[meta.strategy]}`}>
-              <span>{STRATEGY_ICONS[meta.strategy]}</span>
-              <span>{meta.strategyLabel}</span>
-            </span>
-            <span className="text-xs text-gray-600">quota {meta.quota} 사용</span>
-          </>
+          <span className="text-xs text-gray-400">검색 {meta.searchRequests}회 · 영상 상세 조회 {meta.videoListRequests}회</span>
         )}
         <span className="text-xs text-gray-500 ml-1">{sortedVideos.length}개 영상</span>
         <div className="ml-auto flex gap-2">
@@ -139,7 +119,7 @@ export default function EducationTab({ videos, meta, loading, error, onVideoClic
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            새로고침
+            {meta ? '새로고침' : '교육 영상 조회'}
           </button>
           {sortedVideos.length > 0 && (
             <button onClick={handleDownload} className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs rounded-lg border border-gray-700 transition-colors">

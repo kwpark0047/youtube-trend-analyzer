@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { ApiError, YouTubeApiError, ValidationError } from './errors';
 
 export function handleApiError(error: unknown): NextResponse {
-  console.error('API Error:', error);
+  // Allowlist log fields so raw upstream errors and request headers stay out of logs.
+  console.error('YouTube API request failed', { status: error instanceof ApiError ? error.statusCode : 500 });
 
   if (error instanceof ValidationError) {
     return NextResponse.json(
@@ -58,5 +59,5 @@ function parseYouTubeError(message: string): string {
   if (message.includes('not found')) {
     return '요청한 리소스를 찾을 수 없습니다.';
   }
-  return message || 'YouTube API 호출 중 오류가 발생했습니다.';
+  return 'YouTube API 호출 중 오류가 발생했습니다.';
 }

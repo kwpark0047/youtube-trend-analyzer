@@ -6,7 +6,7 @@ import { handleApiError } from '@/lib/api-errors';
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const apiKey = searchParams.get('apiKey');
+    const apiKey = request.headers.get('x-youtube-api-key');
     const videoId = searchParams.get('videoId');
     const maxResults = validateMaxResults(searchParams.get('maxResults'), 100);
     const order = (searchParams.get('order') || 'relevance') as 'relevance' | 'time';
@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const result = await fetchVideoComments(apiKey!, videoId, maxResults, order, pageToken);
+    const result = await fetchVideoComments(apiKey, videoId, maxResults, order, pageToken);
     return Response.json(result);
   } catch (error) {
     if (error instanceof Error && error.message === 'COMMENTS_DISABLED') {
