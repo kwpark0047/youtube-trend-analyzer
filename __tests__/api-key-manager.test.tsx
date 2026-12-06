@@ -33,7 +33,7 @@ it('activates the new key only after personal settings are saved', async () => {
     fetch_count: 100,
   });
   expect(onApiKeyChange).toHaveBeenCalledWith('test-youtube-key');
-  expect(localStorage.getItem('yt_api_key')).toBe('test-youtube-key');
+  expect(localStorage.getItem('yt_api_key')).toBeNull();
 });
 
 it('keeps the previous browser key if account settings cannot be saved', async () => {
