@@ -44,8 +44,10 @@ export default function SettingsModal({ onClose, onApiKeyChange }: Props) {
     } else {
       if (apiKey.trim()) {
         localStorage.setItem('yt_api_key', apiKey.trim());
-        onApiKeyChange(apiKey.trim());
+      } else {
+        localStorage.removeItem('yt_api_key');
       }
+      onApiKeyChange(apiKey.trim());
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     }

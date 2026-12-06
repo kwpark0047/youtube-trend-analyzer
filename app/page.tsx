@@ -88,8 +88,7 @@ export default function Home() {
 
   const handleApiKeyChange = useCallback((key: string) => {
     setApiKey(key);
-    if (user && key) updateSettings({ youtube_api_key: key });
-  }, [user, updateSettings]);
+  }, []);
 
   const fetchAds = useCallback(async (key: string, region: string) => {
     const signal = requestScope.current?.signal;
@@ -230,7 +229,11 @@ export default function Home() {
       </header>
 
       <main className="max-w-screen-2xl mx-auto px-4 py-6 space-y-5">
-        <ApiKeyManager onApiKeyChange={handleApiKeyChange} />
+        <ApiKeyManager
+          savedKey={apiKey}
+          onApiKeyChange={handleApiKeyChange}
+          saveToAccount={user ? (key) => updateSettings({ youtube_api_key: key }) : undefined}
+        />
 
         <RollingBanner videos={trendingVideos} onVideoClick={setModalVideo} />
 
