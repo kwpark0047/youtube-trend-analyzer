@@ -31,3 +31,18 @@ test('does not send a Data API request after the session expires', async () => {
     .rejects.toThrow('로그인 세션을 확인할 수 없습니다.');
   expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+test('replaces authorization when the SDK passes a Request object', async () => {
+  const fetch = jest.spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(Response.json({ token: 'data-api-jwt' }))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }));
+  const input = new Request('https://example.com/settings', {
+    method: 'PATCH',
+    headers: { Authorization: 'Bearer opaque-session', 'Content-Type': 'application/json' },
+    body: '{}',
+  });
+
+  await expect(fetchWithNeonJwt(input)).resolves.toHaveProperty('status', 204);
+  const [, request] = fetch.mock.calls[1];
+  expect(new Headers(request?.headers).get('Authorization')).toBe('Bearer data-api-jwt');
+});
