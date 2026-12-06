@@ -83,6 +83,8 @@ npm run dev
 |--------|------|------|--------|
 | `NEXT_PUBLIC_YOUTUBE_API_KEY` | YouTube Data API v3 키 | Yes | - |
 | `NEXT_PUBLIC_NEON_URL` | Managed Better Auth와 Data API의 공통 HTTPS 데이터베이스 URL | 로그인과 계정 설정에 필요 | - |
+| `NEON_AUTH_BASE_URL` | Neon 콘솔의 Auth URL | 로그인에 필요 | - |
+| `NEON_AUTH_COOKIE_SECRET` | 로그인 쿠키 서명용 비밀값 | 로그인에 필요 | - |
 
 ### YouTube API 키 발급 방법
 1. [Google Cloud Console](https://console.cloud.google.com/) 접속
@@ -96,7 +98,7 @@ npm run dev
 1. [Neon Console](https://console.neon.tech/)에서 Free 프로젝트의 운영 브랜치에 [Data API와 Managed Better Auth](https://neon.com/docs/data-api/get-started)를 켭니다.
 2. `neon/migrations/001_user_settings.sql`을 해당 데이터베이스에 적용한 뒤 Data API의 스키마 캐시를 갱신합니다.
 3. 운영 사이트의 origin을 [신뢰 도메인](https://neon.com/docs/auth/guides/configure-domains)에 추가하고 운영용 [Google OAuth 자격 증명](https://neon.com/docs/auth/guides/setup-oauth)과 이메일 로그인을 설정합니다. 기존 가입 흐름에서 이메일 링크 인증을 사용하려면 Neon에 발신 이메일 제공자를 설정합니다.
-4. Data API URL에서 `.apirest` 호스트 부분과 `/rest/v1` 경로를 제거한 값을 빌드 환경의 `NEXT_PUBLIC_NEON_URL`에 설정합니다. 비밀번호나 관리 API 키는 이 변수에 넣지 않습니다.
+4. Data API URL에서 `.apirest` 호스트 부분과 `/rest/v1` 경로를 제거한 값을 빌드 환경의 `NEXT_PUBLIC_NEON_URL`에 설정합니다. 비밀번호나 관리 API 키는 이 변수에 넣지 않습니다. Neon Auth URL을 `NEON_AUTH_BASE_URL`에 지정하고, `openssl rand -base64 32`로 생성한 비밀값을 `NEON_AUTH_COOKIE_SECRET`에 설정합니다. 운영 Worker에서는 이 두 값을 Wrangler 시크릿으로 등록합니다.
 5. 기존 Supabase의 백업이나 연결이 제공되면 계정이 확인된 사용자만 기존 ID와 새 Neon ID를 매핑하여 `user_settings`를 옮깁니다. 확인되지 않은 이메일을 기준으로 설정이나 키를 이전하지 않습니다. 기존 세션은 재사용할 수 없으며, 비밀번호 로그인 복구는 지원되는 계정 이전 방식 또는 비밀번호 재설정으로 검증합니다.
 
 ## 배포
