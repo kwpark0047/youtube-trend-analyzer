@@ -18,7 +18,7 @@ import SettingsModal from '@/components/SettingsModal';
 type Tab = 'trending' | 'education' | 'ads';
 
 export default function Home() {
-  const { settings, user, updateSettings } = useAuth();
+  const { settings, user } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [apiKey, setApiKey] = useState('');
@@ -229,11 +229,17 @@ export default function Home() {
       </header>
 
       <main className="max-w-screen-2xl mx-auto px-4 py-6 space-y-5">
-        <ApiKeyManager
-          savedKey={apiKey}
-          onApiKeyChange={handleApiKeyChange}
-          saveToAccount={user ? (key) => updateSettings({ youtube_api_key: key }) : undefined}
-        />
+        {user ? (
+          <button
+            type="button"
+            onClick={() => setShowSettingsModal(true)}
+            className="rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-gray-200 hover:bg-gray-800"
+          >
+            개인설정에서 YouTube API 키 관리
+          </button>
+        ) : (
+          <ApiKeyManager savedKey={apiKey} onApiKeyChange={handleApiKeyChange} />
+        )}
 
         <RollingBanner videos={trendingVideos} onVideoClick={setModalVideo} />
 
@@ -417,8 +423,9 @@ export default function Home() {
         />
       )}
       {showAuthModal && <AuthModal onClose={() => setShowAuthModal(false)} />}
-      {showSettingsModal && (
+      {showSettingsModal && user && (
         <SettingsModal
+          key={user.id}
           onClose={() => setShowSettingsModal(false)}
           onApiKeyChange={handleApiKeyChange}
         />

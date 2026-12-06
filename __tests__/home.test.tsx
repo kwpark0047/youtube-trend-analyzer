@@ -9,7 +9,7 @@ it('explains how the YouTube API key is transmitted and stored', () => {
   render(<Home />);
 
   expect(screen.getByText(/요청 헤더를 통해 Cloudflare Worker로 전달됩니다/)).toHaveTextContent(
-    'API 키는 브라우저에 저장됩니다. 조회 시 요청 헤더를 통해 Cloudflare Worker로 전달됩니다. 로그인한 상태에서 API 키 또는 사용자 설정을 저장하면 키가 Supabase에도 저장될 수 있습니다.'
+    'API 키는 브라우저에 저장됩니다. 조회 시 요청 헤더를 통해 Cloudflare Worker로 전달됩니다. 계정에 키를 저장하려면 로그인 후 개인설정을 이용하세요.'
   );
 });
 

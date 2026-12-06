@@ -32,24 +32,33 @@ export default function SettingsModal({ onClose, onApiKeyChange }: Props) {
   }, [settings]);
 
   const handleSave = async () => {
-    setSaving(true); setError('');
-    const { error } = await updateSettings({
-      youtube_api_key: apiKey.trim(),
-      default_region: defaultRegion,
-      fetch_count: fetchCount,
-    });
-    setSaving(false);
-    if (error) {
-      setError(error);
-    } else {
-      if (apiKey.trim()) {
-        localStorage.setItem('yt_api_key', apiKey.trim());
+    if (saving || !user) return;
+    const key = apiKey.trim();
+    setSaving(true);
+    setSaved(false);
+    setError('');
+    try {
+      const { error } = await updateSettings({
+        youtube_api_key: key,
+        default_region: defaultRegion,
+        fetch_count: fetchCount,
+      });
+      if (error) {
+        setError('개인설정을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+      if (key) {
+        localStorage.setItem('yt_api_key', key);
       } else {
         localStorage.removeItem('yt_api_key');
       }
-      onApiKeyChange(apiKey.trim());
+      onApiKeyChange(key);
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
+    } catch {
+      setError('개인설정을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -86,11 +95,14 @@ export default function SettingsModal({ onClose, onApiKeyChange }: Props) {
           {tab === 'youtube' && (
             <>
               <div>
-                <label className="block text-xs font-medium text-gray-400 mb-1.5">YouTube Data API 키</label>
+                <label htmlFor="account-youtube-api-key" className="block text-xs font-medium text-gray-400 mb-1.5">YouTube Data API 키</label>
                 <div className="relative">
                   <input
+                    id="account-youtube-api-key"
+                    aria-describedby="account-youtube-api-key-help"
                     type={showKey ? 'text' : 'password'}
                     value={apiKey}
+                    disabled={saving}
                     onChange={(e) => setApiKey(e.target.value)}
                     placeholder="AIza... YouTube Data API v3 키"
                     className="w-full bg-gray-800 border border-gray-700 text-gray-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-red-500 pr-14 placeholder-gray-600"
@@ -103,7 +115,10 @@ export default function SettingsModal({ onClose, onApiKeyChange }: Props) {
                 {!showKey && apiKey && (
                   <p className="mt-1 text-xs text-gray-600 font-mono">{maskedKey}</p>
                 )}
-                <p className="mt-1.5 text-xs text-gray-600">키는 Supabase에 안전하게 저장됩니다.</p>
+                <p id="account-youtube-api-key-help" className="mt-1.5 text-xs text-gray-400">
+                  저장하면 API 키를 Supabase의 계정 설정에 기록합니다. 조회 시 요청 헤더로 Worker에 전달합니다.
+                  계정에서 키를 지우려면 입력란을 비우고 저장하세요.
+                </p>
               </div>
 
               <div>
@@ -127,7 +142,7 @@ export default function SettingsModal({ onClose, onApiKeyChange }: Props) {
               </div>
 
               {error && (
-                <div className="bg-red-950/50 border border-red-800 rounded-lg px-3 py-2">
+                <div role="alert" className="bg-red-950/50 border border-red-800 rounded-lg px-3 py-2">
                   <p className="text-xs text-red-300">{error}</p>
                 </div>
               )}

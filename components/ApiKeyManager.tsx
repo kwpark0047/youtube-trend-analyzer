@@ -5,16 +5,13 @@ import { useState, useEffect } from 'react';
 interface Props {
   savedKey: string;
   onApiKeyChange: (key: string) => void;
-  saveToAccount?: (key: string) => Promise<{ error: string | null }>;
 }
 
-export default function ApiKeyManager({ savedKey, onApiKeyChange, saveToAccount }: Props) {
+export default function ApiKeyManager({ savedKey, onApiKeyChange }: Props) {
   const [inputKey, setInputKey] = useState('');
   const [showKey, setShowKey] = useState(false);
   const [saved, setSaved] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     const stored = localStorage.getItem('yt_api_key') || '';
@@ -23,25 +20,9 @@ export default function ApiKeyManager({ savedKey, onApiKeyChange, saveToAccount 
     }
   }, [onApiKeyChange]);
 
-  const handleSave = async () => {
+  const handleSave = () => {
     const key = inputKey.trim();
-    if (!key || saving) return;
-    setSaveError('');
-    if (saveToAccount) {
-      setSaving(true);
-      try {
-        const { error } = await saveToAccount(key);
-        if (error) {
-          setSaveError('Supabase에 API 키를 저장하지 못했습니다. 다시 시도해 주세요.');
-          return;
-        }
-      } catch {
-        setSaveError('Supabase에 연결하지 못했습니다. 다시 시도해 주세요.');
-        return;
-      } finally {
-        setSaving(false);
-      }
-    }
+    if (!key) return;
     localStorage.setItem('yt_api_key', key);
     onApiKeyChange(key);
     setSaved(true);
@@ -67,7 +48,6 @@ export default function ApiKeyManager({ savedKey, onApiKeyChange, saveToAccount 
         <button
           onClick={() => {
             setInputKey(savedKey);
-            setSaveError('');
             setEditing(true);
           }}
           className="flex items-center gap-2 px-3 py-1.5 bg-gray-900 hover:bg-gray-800 border border-gray-700 hover:border-gray-500 rounded-lg transition-all group"
@@ -94,7 +74,7 @@ export default function ApiKeyManager({ savedKey, onApiKeyChange, saveToAccount 
       <div className="flex items-center gap-2 mb-3">
         <div className={`w-2 h-2 rounded-full ${savedKey ? 'bg-green-500' : 'bg-red-500'}`}></div>
         <h2 className="text-sm font-semibold text-gray-300">YouTube Data API 키</h2>
-        {editing && !saving && (
+        {editing && (
           <button
             onClick={() => setEditing(false)}
             className="ml-auto text-xs text-gray-600 hover:text-gray-400 transition-colors"
@@ -109,7 +89,6 @@ export default function ApiKeyManager({ savedKey, onApiKeyChange, saveToAccount 
           <input
             type={showKey ? 'text' : 'password'}
             value={inputKey}
-            disabled={saving}
             onChange={(e) => setInputKey(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSave()}
             placeholder="AIza... YouTube Data API v3 키를 입력하세요"
@@ -126,12 +105,12 @@ export default function ApiKeyManager({ savedKey, onApiKeyChange, saveToAccount 
         </div>
         <button
           onClick={handleSave}
-          disabled={saving || !inputKey.trim()}
+          disabled={!inputKey.trim()}
           className="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors"
         >
-          {saving ? '저장 중…' : '저장'}
+          저장
         </button>
-        {savedKey && !saving && (
+        {savedKey && (
           <button
             onClick={handleClear}
             className="px-3 py-2 bg-gray-700 hover:bg-gray-600 text-gray-300 text-sm rounded-lg transition-colors"
@@ -141,10 +120,9 @@ export default function ApiKeyManager({ savedKey, onApiKeyChange, saveToAccount 
         )}
       </div>
 
-      {saveError && <p role="alert" className="mt-2 text-xs text-red-300">{saveError}</p>}
       <p className="mt-2 text-xs text-gray-600">
         API 키는 브라우저에 저장됩니다. 조회 시 요청 헤더를 통해 Cloudflare Worker로 전달됩니다.
-        로그인한 상태에서 API 키 또는 사용자 설정을 저장하면 키가 Supabase에도 저장될 수 있습니다.
+        계정에 키를 저장하려면 로그인 후 개인설정을 이용하세요.
       </p>
     </div>
   );
