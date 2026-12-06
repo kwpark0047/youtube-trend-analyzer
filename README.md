@@ -2,10 +2,10 @@
 
 YouTube Data API v3를 활용하여 인기 차트 영상, 교육 카테고리 영상, 최신 광고 영상을 분석하는 웹 애플리케이션입니다.
 
-![Next.js](https://img.shields.io/badge/Next.js-15.5.18-black)
+![Next.js](https://img.shields.io/badge/Next.js-16.5.0-black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.3.0-38bdf8)
-![Supabase](https://img.shields.io/badge/Supabase-Auth-3ecf8e)
+![Neon](https://img.shields.io/badge/Neon-Managed%20Better%20Auth-00e599)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f48120)
 
 ## 기능
@@ -212,8 +212,8 @@ YouTube 인기 차트 조회
 - 댓글 비활성화: 별도 처리
 
 ### 보안
-- API 키는 클라이언트에서 관리 (Supabase 연동 시 서버 저장)
-- Supabase RLS (Row Level Security) 적용
+- API 키는 로그인한 사용자의 Neon 개인설정에 저장되며, 익명 사용자는 브라우저 세션에서만 관리합니다.
+- Neon Data API RLS 정책으로 사용자별 설정을 격리합니다.
 - 환경 변수를 통한 시크릿 관리
 
 ## 문제 해결

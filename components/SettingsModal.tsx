@@ -47,11 +47,6 @@ export default function SettingsModal({ onClose, onApiKeyChange }: Props) {
         setError('개인설정을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.');
         return;
       }
-      if (key) {
-        localStorage.setItem('yt_api_key', key);
-      } else {
-        localStorage.removeItem('yt_api_key');
-      }
       onApiKeyChange(key);
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);

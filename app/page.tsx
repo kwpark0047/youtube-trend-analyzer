@@ -56,13 +56,13 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    if (user) localStorage.removeItem('yt_api_key');
     if (settings?.youtube_api_key) {
       setApiKey(settings.youtube_api_key);
-      localStorage.setItem('yt_api_key', settings.youtube_api_key);
     }
     if (settings?.default_region) setRegionCode(settings.default_region);
     if (settings?.fetch_count) setFetchCount(settings.fetch_count);
-  }, [settings]);
+  }, [settings, user]);
 
   useEffect(() => {
     const controller = new AbortController();
