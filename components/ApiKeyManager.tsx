@@ -122,7 +122,8 @@ export default function ApiKeyManager({ onApiKeyChange }: Props) {
       </div>
 
       <p className="mt-2 text-xs text-gray-600">
-        키는 브라우저 로컬 스토리지에만 저장됩니다. 서버로 전송되지 않습니다.
+        API 키는 브라우저에 저장됩니다. 조회 시 요청 헤더를 통해 Cloudflare Worker로 전달됩니다.
+        로그인한 상태에서 API 키 또는 사용자 설정을 저장하면 키가 Supabase에도 저장될 수 있습니다.
       </p>
     </div>
   );

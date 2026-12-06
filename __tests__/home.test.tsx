@@ -5,6 +5,14 @@ jest.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ settings: null, user: null }),
 }));
 
+it('explains how the YouTube API key is transmitted and stored', () => {
+  render(<Home />);
+
+  expect(screen.getByText(/요청 헤더를 통해 Cloudflare Worker로 전달됩니다/)).toHaveTextContent(
+    'API 키는 브라우저에 저장됩니다. 조회 시 요청 헤더를 통해 Cloudflare Worker로 전달됩니다. 로그인한 상태에서 API 키 또는 사용자 설정을 저장하면 키가 Supabase에도 저장될 수 있습니다.'
+  );
+});
+
 it('only fetches chart results from the main button and searches from the selected tab', async () => {
   const originalFetch = globalThis.fetch;
   const key = 'test-key-for-mocked-requests';
