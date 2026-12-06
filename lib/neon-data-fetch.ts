@@ -5,7 +5,9 @@ export const fetchWithNeonJwt: typeof fetch = async (input, init) => {
   const { token } = await session.json();
   if (typeof token !== 'string' || !token) throw new Error('로그인 세션을 확인할 수 없습니다.');
 
-  const requestHeaders = input instanceof Request ? input.headers : undefined;
+  const requestHeaders = typeof input === 'object' && input !== null && 'headers' in input
+    ? (input as Request).headers
+    : undefined;
   const headers = new Headers(requestHeaders);
   if (init?.headers) {
     new Headers(init.headers).forEach((value, name) => headers.set(name, value));
