@@ -27,14 +27,19 @@ export default function AuthModal({ onClose }: Props) {
     if (mode === 'signup' && password !== confirmPassword) { setError('비밀번호가 일치하지 않습니다.'); return; }
     if (password.length < 6) { setError('비밀번호는 최소 6자 이상이어야 합니다.'); return; }
     setLoading(true);
-    const { error } = await (mode === 'login' ? signInWithEmail : signUpWithEmail)(email, password);
-    setLoading(false);
-    if (error) {
-      setError(error);
-    } else if (mode === 'signup') {
-      setSuccess('이메일 인증 링크를 발송했습니다. 메일함을 확인해주세요.');
-    } else {
-      onClose();
+    try {
+      const { error } = await (mode === 'login' ? signInWithEmail : signUpWithEmail)(email, password);
+      if (error) {
+        setError(error);
+      } else if (mode === 'signup') {
+        setSuccess('가입 요청을 처리했습니다. 이메일 인증 안내가 도착하면 완료한 뒤 로그인해 주세요.');
+      } else {
+        onClose();
+      }
+    } catch {
+      setError('계정 서비스에 연결하지 못했습니다. 다시 시도해 주세요.');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -70,7 +75,15 @@ export default function AuthModal({ onClose }: Props) {
         </div>
 
         {/* Google OAuth */}
-        <button onClick={() => signInWithGoogle()}
+        <button onClick={async () => {
+          setError('');
+          try {
+            const result = await signInWithGoogle();
+            if (result.error) setError(result.error);
+          } catch {
+            setError('Google 로그인에 연결하지 못했습니다. 다시 시도해 주세요.');
+          }
+        }}
           className="w-full flex items-center justify-center gap-3 bg-white hover:bg-gray-100 text-gray-800 font-medium text-sm py-2.5 rounded-xl transition-colors mb-4">
           <svg className="w-5 h-5" viewBox="0 0 24 24">
             <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>

@@ -116,7 +116,7 @@ export default function SettingsModal({ onClose, onApiKeyChange }: Props) {
                   <p className="mt-1 text-xs text-gray-600 font-mono">{maskedKey}</p>
                 )}
                 <p id="account-youtube-api-key-help" className="mt-1.5 text-xs text-gray-400">
-                  저장하면 API 키를 Supabase의 계정 설정에 기록합니다. 조회 시 요청 헤더로 Worker에 전달합니다.
+                  저장하면 API 키를 Neon의 계정 설정에 기록합니다. 조회 시 요청 헤더로 Worker에 전달합니다.
                   계정에서 키를 지우려면 입력란을 비우고 저장하세요.
                 </p>
               </div>

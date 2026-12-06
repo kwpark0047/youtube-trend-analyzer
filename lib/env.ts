@@ -1,7 +1,6 @@
 const requiredEnvVars = [
   'NEXT_PUBLIC_YOUTUBE_API_KEY',
-  'NEXT_PUBLIC_SUPABASE_URL',
-  'NEXT_PUBLIC_SUPABASE_ANON_KEY',
+  'NEXT_PUBLIC_NEON_URL',
 ] as const;
 
 const optionalEnvVars = [
@@ -42,11 +41,4 @@ export function getEnvVar(key: string, fallback?: string): string {
 
 export function getYouTubeApiKey(): string {
   return getEnvVar('NEXT_PUBLIC_YOUTUBE_API_KEY');
-}
-
-export function getSupabaseConfig() {
-  return {
-    url: getEnvVar('NEXT_PUBLIC_SUPABASE_URL'),
-    anonKey: getEnvVar('NEXT_PUBLIC_SUPABASE_ANON_KEY'),
-  };
 }

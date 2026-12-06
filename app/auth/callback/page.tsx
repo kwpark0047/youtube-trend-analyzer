@@ -2,17 +2,20 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { supabase } from '@/lib/supabase';
+import { neonClient } from '@/lib/neon';
 
 export default function AuthCallback() {
   const router = useRouter();
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+    const listener = neonClient?.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_IN') router.replace('/');
     });
+    neonClient?.auth.getSession().then(({ data }) => {
+      if (data?.session) router.replace('/');
+    }).catch(() => {});
     const t = setTimeout(() => router.replace('/'), 4000);
-    return () => { subscription.unsubscribe(); clearTimeout(t); };
+    return () => { listener?.data.subscription.unsubscribe(); clearTimeout(t); };
   }, [router]);
 
   return (

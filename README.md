@@ -42,7 +42,7 @@ YouTube Data API v3를 활용하여 인기 차트 영상, 교육 카테고리 �
 - Node.js 22 이상
 - npm 또는 yarn
 - YouTube Data API v3 키
-- Supabase 프로젝트 (인증용)
+- Neon 프로젝트 (로그인 및 계정 설정 저장용)
 
 ### 1. 저장소 클론
 ```bash
@@ -66,9 +66,8 @@ cp .env.example .env.local
 # YouTube API 키
 NEXT_PUBLIC_YOUTUBE_API_KEY=your_youtube_api_key
 
-# Supabase 설정
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+# Neon HTTPS 데이터베이스 URL (비밀번호 없는 공개 URL)
+NEXT_PUBLIC_NEON_URL=https://ep-example.c-2.us-east-1.aws.neon.tech/neondb
 ```
 
 ### 4. 개발 서버 실행
@@ -83,8 +82,7 @@ npm run dev
 | 변수명 | 설명 | 필수 | 기본값 |
 |--------|------|------|--------|
 | `NEXT_PUBLIC_YOUTUBE_API_KEY` | YouTube Data API v3 키 | Yes | - |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase 프로젝트 URL | Yes | - |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase匿名 키 | Yes | - |
+| `NEXT_PUBLIC_NEON_URL` | Managed Better Auth와 Data API의 공통 HTTPS 데이터베이스 URL | 로그인과 계정 설정에 필요 | - |
 
 ### YouTube API 키 발급 방법
 1. [Google Cloud Console](https://console.cloud.google.com/) 접속
@@ -93,12 +91,13 @@ npm run dev
 4. 인증 정보 → API 키 생성
 5. API 키 제한 설정 (YouTube Data API v3만 허용)
 
-### Supabase 설정 방법
-1. [Supabase](https://supabase.com/) 접속
-2. 새 프로젝트 생성
-3. Settings → API에서 URL과 anon key 확인
-4. Authentication → Providers에서 Google OAuth 설정 (선택사항)
-5. 신규 프로젝트에 `supabase/migrations`의 SQL을 적용합니다. 기존 프로젝트에서는 적용 전에 `user_settings`의 스키마, 데이터 및 기존 RLS 정책을 검토하세요.
+### Neon 설정과 기존 데이터 이전
+
+1. [Neon Console](https://console.neon.tech/)에서 Free 프로젝트의 운영 브랜치에 [Data API와 Managed Better Auth](https://neon.com/docs/data-api/get-started)를 켭니다.
+2. `neon/migrations/001_user_settings.sql`을 해당 데이터베이스에 적용한 뒤 Data API의 스키마 캐시를 갱신합니다.
+3. 운영 사이트의 origin을 [신뢰 도메인](https://neon.com/docs/auth/guides/configure-domains)에 추가하고 운영용 [Google OAuth 자격 증명](https://neon.com/docs/auth/guides/setup-oauth)과 이메일 로그인을 설정합니다. 기존 가입 흐름에서 이메일 링크 인증을 사용하려면 Neon에 발신 이메일 제공자를 설정합니다.
+4. Data API URL에서 `.apirest` 호스트 부분과 `/rest/v1` 경로를 제거한 값을 빌드 환경의 `NEXT_PUBLIC_NEON_URL`에 설정합니다. 비밀번호나 관리 API 키는 이 변수에 넣지 않습니다.
+5. 기존 Supabase의 백업이나 연결이 제공되면 계정이 확인된 사용자만 기존 ID와 새 Neon ID를 매핑하여 `user_settings`를 옮깁니다. 확인되지 않은 이메일을 기준으로 설정이나 키를 이전하지 않습니다. 기존 세션은 재사용할 수 없으며, 비밀번호 로그인 복구는 지원되는 계정 이전 방식 또는 비밀번호 재설정으로 검증합니다.
 
 ## 배포
 
@@ -150,7 +149,7 @@ youtube-trend-analyzer/
 │   └── AuthContext.tsx            # 인증 상태 관리
 ├── lib/                          # 유틸리티 함수
 │   ├── youtube.ts                # YouTube API 호출
-│   ├── supabase.ts               # Supabase 클라이언트
+│   ├── neon.ts                   # Neon 인증과 Data API 클라이언트
 │   └── constants.ts              # 상수 정의
 ├── types/                        # TypeScript 타입
 │   └── youtube.ts                # YouTube 관련 타입
