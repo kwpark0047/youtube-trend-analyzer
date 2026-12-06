@@ -28,6 +28,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<UserSettings | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const settingsLoaded = useRef<string | null>(null);
+  const currentUserId = useRef<string | null>(null);
 
   const loadSettings = useCallback(async (userId: string) => {
     if (!neonClient || settingsLoaded.current === userId) return;
@@ -42,6 +43,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (data) setSettings(data as UserSettings);
   }, []);
 
+  const applySession = useCallback((nextSession: Session | null) => {
+    const nextUser = nextSession?.user ?? null;
+    const id = nextUser?.id ?? null;
+    if (currentUserId.current !== id) {
+      currentUserId.current = id;
+      settingsLoaded.current = null;
+      setSettings(null);
+    }
+    setSession(nextSession);
+    setUser(nextUser);
+    if (id) void loadSettings(id);
+    setAuthLoading(false);
+  }, [loadSettings]);
+
   useEffect(() => {
     if (!neonClient) {
       setAuthLoading(false);
@@ -49,47 +64,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     let active = true;
     let sessionChanged = false;
-    const applySession = (session: Session | null) => {
-      if (!active) return;
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        loadSettings(session.user.id);
-      } else {
-        setSettings(null);
-        settingsLoaded.current = null;
-      }
-      setAuthLoading(false);
-    };
-    const { data: { subscription } } = neonClient.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = neonClient.auth.onAuthStateChange((event, nextSession) => {
+      if (!active || event === 'INITIAL_SESSION') return;
       sessionChanged = true;
-      applySession(session);
+      applySession(nextSession);
     });
     neonClient.auth.getSession().then(({ data }) => {
-      if (!sessionChanged) applySession(data?.session ?? null);
+      if (active && !sessionChanged) applySession(data?.session ?? null);
     }).catch(() => {
-      if (!sessionChanged) applySession(null);
+      if (active && !sessionChanged) applySession(null);
     });
 
     return () => {
       active = false;
       subscription.unsubscribe();
     };
-  }, [loadSettings]);
+  }, [applySession]);
 
   const signInWithEmail = async (email: string, password: string) => {
     if (!neonClient) return { error: unconfigured };
-    const { error } = await neonClient.auth.signInWithPassword({ email, password });
+    const { data, error } = await neonClient.auth.signInWithPassword({ email, password });
+    if (!error && data.session) applySession(data.session);
     return { error: error?.message ?? null };
   };
 
   const signUpWithEmail = async (email: string, password: string) => {
     if (!neonClient) return { error: unconfigured };
-    const { error } = await neonClient.auth.signUp({
+    const { data, error } = await neonClient.auth.signUp({
       email,
       password,
       options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
     });
+    if (!error && data.session) applySession(data.session);
     return { error: error?.message ?? null };
   };
 
@@ -103,7 +109,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
-    await neonClient?.auth.signOut();
+    const result = await neonClient?.auth.signOut();
+    if (result && !result.error) applySession(null);
   };
 
   const updateSettings = async (updates: Partial<UserSettings>) => {
@@ -111,7 +118,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { error } = await neonClient
       .from('user_settings')
       .upsert({ user_id: user.id, ...updates }, { onConflict: 'user_id' });
-    if (!error) setSettings((prev) => ({ ...({ youtube_api_key: '', default_region: 'KR', fetch_count: 100 }), ...prev, ...updates }));
+    if (!error && currentUserId.current === user.id) setSettings((prev) => ({ ...({ youtube_api_key: '', default_region: 'KR', fetch_count: 100 }), ...prev, ...updates }));
     return { error: error?.message ?? null };
   };
 
