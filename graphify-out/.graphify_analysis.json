@@ -1,0 +1,457 @@
+{
+  "communities": {
+    "0": [
+      "app_page_home_handledownloadcsv_c16eb554aa72",
+      "components_adstab",
+      "components_adstab_adstab",
+      "components_adstab_adstab_handledownload_8023107803fc",
+      "components_adstab_filterkey",
+      "components_adstab_getdurationseconds",
+      "components_adstab_props",
+      "components_adstab_sortkey",
+      "components_commentlist",
+      "components_commentlist_commentlist",
+      "components_commentlist_commentlist_handleorderchange_d4149e2d5853",
+      "components_commentlist_props",
+      "components_educationtab",
+      "components_educationtab_educationtab",
+      "components_educationtab_educationtab_handledownload_8023107803fc",
+      "components_educationtab_filterkey",
+      "components_educationtab_getdurationseconds",
+      "components_educationtab_getengagementrate",
+      "components_educationtab_props",
+      "components_educationtab_sortkey",
+      "components_rollingbanner",
+      "components_rollingbanner_props",
+      "components_videocard",
+      "components_videocard_props",
+      "components_videocard_videocard",
+      "components_videogrid",
+      "components_videogrid_props",
+      "components_videogrid_videogrid",
+      "components_videomodal",
+      "components_videomodal_detailrow",
+      "components_videomodal_props",
+      "components_videomodal_statbox",
+      "components_videomodal_videomodal",
+      "components_videomodal_videomodal_openyoutube_3faa6b2c70e2",
+      "components_videoskeleton",
+      "components_videoskeleton_props",
+      "components_videoskeleton_videoskeleton",
+      "lib_youtube_commentstocsv",
+      "lib_youtube_formatdate",
+      "lib_youtube_formatduration",
+      "lib_youtube_formatnumber",
+      "lib_youtube_formatrelativedate",
+      "lib_youtube_videostocsv",
+      "tests_youtube_test",
+      "types_youtube",
+      "types_youtube_categoriesresponse",
+      "types_youtube_comment",
+      "types_youtube_commentsnippet",
+      "types_youtube_commentsresponse",
+      "types_youtube_countrycode",
+      "types_youtube_educationmeta",
+      "types_youtube_trendingresponse",
+      "types_youtube_video",
+      "types_youtube_videocategory",
+      "types_youtube_videocontentdetails",
+      "types_youtube_videosnippet",
+      "types_youtube_videostatistics",
+      "types_youtube_videothumbnail"
+    ],
+    "1": [
+      "app_page",
+      "app_page_home",
+      "app_page_tab",
+      "app_page_tabbutton",
+      "components_apikeymanager",
+      "components_apikeymanager_apikeymanager",
+      "components_apikeymanager_apikeymanager_handleclear_d15c23357502",
+      "components_apikeymanager_apikeymanager_handlesave_e4fd1371112e",
+      "components_apikeymanager_props",
+      "components_authmodal",
+      "components_authmodal_authmodal",
+      "components_authmodal_authmodal_handlesubmit_1b1d0577884f",
+      "components_authmodal_authmodal_reset_42bdffd8cf71",
+      "components_authmodal_mode",
+      "components_authmodal_props",
+      "components_errortoast",
+      "components_errortoast_errortoast",
+      "components_errortoast_props",
+      "components_rollingbanner_rollingbanner",
+      "components_rollingbanner_rollingbanner_goto_84a0f6412b00",
+      "components_settingsmodal",
+      "components_settingsmodal_props",
+      "components_settingsmodal_settingsmodal",
+      "components_settingsmodal_settingsmodal_handlesave_e4fd1371112e",
+      "components_settingsmodal_tab",
+      "components_usermenu",
+      "components_usermenu_props",
+      "components_usermenu_usermenu",
+      "contexts_authcontext",
+      "contexts_authcontext_auth",
+      "contexts_authcontext_authcontext",
+      "contexts_authcontext_authcontexttype",
+      "contexts_authcontext_session",
+      "contexts_authcontext_useauth",
+      "contexts_authcontext_user",
+      "lib_constants",
+      "lib_constants_countries",
+      "lib_constants_default_categories",
+      "lib_constants_education_category_id",
+      "lib_neon_usersettings",
+      "ref_react",
+      "ref_testing_library_react",
+      "tests_api_key_manager_test",
+      "tests_api_key_manager_test_mockupdatesettings",
+      "tests_home_test",
+      "types_youtube_country"
+    ],
+    "2": [
+      "eslint_config",
+      "jest_config",
+      "jest_config_config",
+      "jest_setup",
+      "package",
+      "package_devdependencies",
+      "package_devdependencies_autoprefixer",
+      "package_devdependencies_eslint",
+      "package_devdependencies_eslint_config_next",
+      "package_devdependencies_jest",
+      "package_devdependencies_jest_environment_jsdom",
+      "package_devdependencies_postcss",
+      "package_devdependencies_tailwindcss",
+      "package_devdependencies_testing_library_jest_dom",
+      "package_devdependencies_testing_library_react",
+      "package_devdependencies_ts_jest",
+      "package_devdependencies_types_jest",
+      "package_devdependencies_types_node",
+      "package_devdependencies_types_react",
+      "package_devdependencies_types_react_dom",
+      "package_devdependencies_typescript",
+      "package_devdependencies_wrangler",
+      "package_name",
+      "package_private",
+      "package_version",
+      "ref_autoprefixer",
+      "ref_eslint",
+      "ref_eslint_config_next",
+      "ref_jest",
+      "ref_jest_environment_jsdom",
+      "ref_postcss",
+      "ref_tailwindcss",
+      "ref_testing_library_jest_dom",
+      "ref_ts_jest",
+      "ref_types_jest",
+      "ref_types_node",
+      "ref_types_react",
+      "ref_types_react_dom",
+      "ref_typescript",
+      "ref_wrangler",
+      "tailwind_config",
+      "tailwind_config_config"
+    ],
+    "3": [
+      "app_api_ads_route",
+      "app_api_ads_route_ad_queries",
+      "app_api_ads_route_get",
+      "app_api_categories_route",
+      "app_api_categories_route_get",
+      "app_api_comments_route",
+      "app_api_comments_route_get",
+      "app_api_education_route",
+      "app_api_education_route_get",
+      "app_api_trending_route",
+      "app_api_trending_route_get",
+      "lib_api_errors",
+      "lib_api_errors_handleapierror",
+      "lib_api_errors_parseyoutubeerror",
+      "lib_errors",
+      "lib_errors_apierror",
+      "lib_errors_apierror_constructor",
+      "lib_errors_parseyoutubeerror",
+      "lib_errors_validateapikey",
+      "lib_errors_validatemaxresults",
+      "lib_errors_validateregioncode",
+      "lib_errors_validationerror",
+      "lib_errors_validationerror_constructor",
+      "lib_errors_youtubeapierror",
+      "lib_errors_youtubeapierror_constructor",
+      "lib_youtube",
+      "lib_youtube_fetchalltrendingvideos",
+      "lib_youtube_fetchtrendingvideos",
+      "lib_youtube_fetchvideocategories",
+      "lib_youtube_fetchvideocomments",
+      "lib_youtube_fetchvideosbyids",
+      "lib_youtube_searchvideosbycategory",
+      "lib_youtube_searchvideosbykeyword",
+      "ref_next",
+      "tests_errors_test",
+      "tests_video_api_test"
+    ],
+    "4": [
+      "app_api_auth_path_route",
+      "app_api_auth_path_route_authbindings",
+      "app_api_auth_path_route_authcontext",
+      "app_api_auth_path_route_authmethods",
+      "app_api_auth_path_route_get",
+      "app_api_auth_path_route_post",
+      "app_api_auth_path_route_proxyauth",
+      "app_auth_callback_page",
+      "app_auth_callback_page_authcallback",
+      "lib_neon",
+      "lib_neon_data_fetch",
+      "lib_neon_data_fetch_fetchwithneonjwt",
+      "lib_neon_neonclient",
+      "open_next_config",
+      "package_dependencies",
+      "package_dependencies_neon_neon_js",
+      "package_dependencies_next",
+      "package_dependencies_opennextjs_cloudflare",
+      "package_dependencies_react",
+      "package_dependencies_react_dom",
+      "ref_neon_neon_js",
+      "ref_opennextjs_cloudflare",
+      "ref_react_dom",
+      "tests_neon_data_fetch_test"
+    ],
+    "5": [
+      "tsconfig",
+      "tsconfig_compileroptions",
+      "tsconfig_compileroptions_allowjs",
+      "tsconfig_compileroptions_esmoduleinterop",
+      "tsconfig_compileroptions_incremental",
+      "tsconfig_compileroptions_isolatedmodules",
+      "tsconfig_compileroptions_jsx",
+      "tsconfig_compileroptions_lib",
+      "tsconfig_compileroptions_module",
+      "tsconfig_compileroptions_moduleresolution",
+      "tsconfig_compileroptions_noemit",
+      "tsconfig_compileroptions_paths",
+      "tsconfig_compileroptions_plugins",
+      "tsconfig_compileroptions_resolvejsonmodule",
+      "tsconfig_compileroptions_skiplibcheck",
+      "tsconfig_compileroptions_strict",
+      "tsconfig_compileroptions_target",
+      "tsconfig_exclude",
+      "tsconfig_include"
+    ],
+    "6": [
+      "package_scripts",
+      "package_scripts_build",
+      "package_scripts_build_worker",
+      "package_scripts_cf_typegen",
+      "package_scripts_deploy",
+      "package_scripts_dev",
+      "package_scripts_lint",
+      "package_scripts_preview",
+      "package_scripts_start",
+      "package_scripts_test",
+      "package_scripts_test_coverage",
+      "package_scripts_test_watch",
+      "package_scripts_upload"
+    ],
+    "7": [
+      "app_layout",
+      "app_layout_metadata",
+      "app_layout_rootlayout",
+      "contexts_authcontext_authprovider",
+      "contexts_authcontext_authprovider_signinwithemail_a877e6346378",
+      "contexts_authcontext_authprovider_signinwithgoogle_d75fdabd1f26",
+      "contexts_authcontext_authprovider_signout_7072fffec202",
+      "contexts_authcontext_authprovider_signupwithemail_b316c260ec75",
+      "contexts_authcontext_authprovider_updatesettings_5d473ff32376",
+      "ref:stylesheet:app/globals.css"
+    ],
+    "8": [
+      "lib_env",
+      "lib_env_getenvvar",
+      "lib_env_getyoutubeapikey",
+      "lib_env_optionalenvvars",
+      "lib_env_requiredenvvars",
+      "lib_env_validateenv"
+    ],
+    "9": [
+      "next",
+      "next_config",
+      "next_config_nextconfig",
+      "opennextjs_cloudflare"
+    ],
+    "10": [
+      "auth_users",
+      "supabase_migrations_20261205145509_user_settings",
+      "supabase_migrations_20261205145509_user_settings_public_user_settings"
+    ],
+    "11": [
+      "postcss",
+      "postcss_config",
+      "postcss_config_config"
+    ],
+    "12": [
+      "neon_migrations_001_user_settings",
+      "neon_migrations_001_user_settings_public_user_settings"
+    ]
+  },
+  "cohesion": {
+    "0": 0.07320024198427103,
+    "1": 0.07632850241545894,
+    "2": 0.06620209059233449,
+    "3": 0.19523809523809524,
+    "4": 0.10507246376811594,
+    "5": 0.10526315789473684,
+    "6": 0.15384615384615385,
+    "7": 0.2222222222222222,
+    "8": 0.4,
+    "9": 0.5,
+    "10": 0.6666666666666666,
+    "11": 0.6666666666666666,
+    "12": 1.0
+  },
+  "gods": [
+    {
+      "id": "ref_next",
+      "label": "next",
+      "degree": 20
+    },
+    {
+      "id": "ref_react",
+      "label": "react",
+      "degree": 16
+    },
+    {
+      "id": "tsconfig_compileroptions",
+      "label": "compilerOptions",
+      "degree": 16
+    },
+    {
+      "id": "types_youtube_video",
+      "label": "Video",
+      "degree": 15
+    },
+    {
+      "id": "lib_youtube_formatnumber",
+      "label": "formatNumber()",
+      "degree": 14
+    },
+    {
+      "id": "app_page_home",
+      "label": "Home()",
+      "degree": 14
+    },
+    {
+      "id": "lib_errors_validateapikey",
+      "label": "validateApiKey()",
+      "degree": 13
+    },
+    {
+      "id": "package_scripts",
+      "label": "scripts",
+      "degree": 13
+    },
+    {
+      "id": "components_videomodal_videomodal",
+      "label": "VideoModal()",
+      "degree": 12
+    },
+    {
+      "id": "lib_api_errors_handleapierror",
+      "label": "handleApiError()",
+      "degree": 12
+    }
+  ],
+  "surprises": [
+    {
+      "source": "Props",
+      "target": "Video",
+      "source_files": [
+        "components/AdsTab.tsx",
+        "types/youtube.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories; peripheral node `Props` unexpectedly reaches hub `Video`"
+    },
+    {
+      "source": "Props",
+      "target": "Video",
+      "source_files": [
+        "components/RollingBanner.tsx",
+        "types/youtube.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories; peripheral node `Props` unexpectedly reaches hub `Video`"
+    },
+    {
+      "source": "Props",
+      "target": "Video",
+      "source_files": [
+        "components/VideoCard.tsx",
+        "types/youtube.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories; peripheral node `Props` unexpectedly reaches hub `Video`"
+    },
+    {
+      "source": "Props",
+      "target": "Video",
+      "source_files": [
+        "components/VideoGrid.tsx",
+        "types/youtube.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories; peripheral node `Props` unexpectedly reaches hub `Video`"
+    },
+    {
+      "source": "Props",
+      "target": "Video",
+      "source_files": [
+        "components/VideoModal.tsx",
+        "types/youtube.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories; peripheral node `Props` unexpectedly reaches hub `Video`"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `next` connect `next` to `lib/youtube.ts`, `app/page.tsx`, `package.json`, `compilerOptions`, `AuthProvider`?",
+      "why": "High betweenness centrality (0.238) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `lib/youtube.ts` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.07320024198427103 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `react` connect `app/page.tsx` to `lib/youtube.ts`, `package.json`, `compilerOptions`?",
+      "why": "High betweenness centrality (0.163) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `app/page.tsx` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.07632850241545894 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `scripts` connect `scripts` to `package.json`?",
+      "why": "High betweenness centrality (0.076) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `package.json` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.06620209059233449 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `compilerOptions` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.10507246376811594 - nodes in this community are weakly interconnected."
+    }
+  ]
+}
